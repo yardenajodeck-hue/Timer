@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timer Pomodoro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .config-section {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .config-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .config-group label {
+            font-size: 0.95em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .config-group input {
+            width: 80px;
+            padding: 8px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            text-align: center;
+            transition: border-color 0.3s;
+        }
+
+        .config-group input:focus {
+            outline: none;
+            border-color: #764ba2;
+        }
+
+        .default-time-inputs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .time-input {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .time-input label {
+            font-size: 0.8em;
+            color: #666;
+            margin-bottom: 3px;
+            font-weight: 600;
+        }
+
+        .time-input input {
+            width: 60px;
+            padding: 6px;
+            font-size: 0.9em;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .btn-apply {
+            padding: 8px 16px;
+            font-size: 0.85em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-apply:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .timers-config {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .timer-config {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .timer-config.disabled {
+            opacity: 0.5;
+            background: #efefef;
+        }
+
+        .timer-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .timer-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .timer-config h3 {
+            color: #667eea;
+            font-size: 1em;
+            margin: 0;
+            flex: 1;
+        }
+
+        .btn-delete {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.9em;
+            padding: 0;
+            transition: all 0.3s;
+        }
+
+        .btn-delete:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn-add-timer {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+
+        .btn-add-timer:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(39, 174, 96, 0.4);
+        }
+
+        .current-timer-info {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .timers-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 12px;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+
+        .timer-card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 3px solid #e0e0e0;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .timer-card.active {
+            border-color: #27ae60;
+            background: #d5f4e6;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .timer-card.pause {
+            border-color: #f39c12;
+            background: #fdebd0;
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .timer-card.completed {
+            border-color: #27ae60;
+            background: #d5f4e6;
+            opacity: 0.7;
+        }
+
+        .timer-number {
+            font-size: 0.85em;
+            color: #999;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .timer-time {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            margin-bottom: 5px;
+        }
+
+        .timer-status {
+            font-size: 0.75em;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .timer-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 40px 0;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-pause {
+            background: #ffa500;
+            color: white;
+        }
+
+        .btn-pause:hover {
+            background: #ff8c00;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(255, 165, 0, 0.4);
+        }
+
+        .btn-reset {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            margin-top: 30px;
+            font-size: 1.1em;
+            color: #666;
+            min-height: 25px;
+        }
+
+        .finished {
+            color: #27ae60;
+            font-weight: bold;
+            animation: pulse 0.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0.5;
+            }
+        }
+
+        .warning {
+            color: #e74c3c;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .tab-btn {
+            padding: 10px 25px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            color: #667eea;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .exam-header {
+            margin-bottom: 20px;
+        }
+
+        .exam-tasks {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .task-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 2px solid #e0e0e0;
+        }
+
+        .task-input-group {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .task-name {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px;
+            font-size: 1em;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            font-family: inherit;
+        }
+
+        .task-minutes, .task-seconds {
+            width: 70px;
+            padding: 8px;
+            font-size: 0.95em;
+            border: 2px solid #667eea;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .btn-delete-task {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1em;
+            padding: 0;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-delete-task:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+
+        .exam-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-save-exam, .btn-load-exam {
+            padding: 12px 20px;
+            font-size: 0.95em;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-save-exam:hover, .btn-load-exam:hover {
+            background: #229954;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .saved-configs {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .config-item {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .config-item button {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .config-item button:hover {
+            background: #2980b9;
+        }
+
+        .config-item .delete-config {
+            background: #e74c3c;
+        }
+
+        .config-item .delete-config:hover {
+            background: #c0392b;
+        }
+
+        .exam-progress {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .exam-progress.active {
+            display: block;
+        }
+
+        .progress-task {
+            margin-bottom: 20px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .progress-task.active {
+            background: #e8f0ff;
+            border-left-color: #27ae60;
+            box-shadow: 0 2px 8px rgba(39, 174, 96, 0.2);
+        }
+
+        .progress-task-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .progress-task-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-task-time {
+            font-size: 0.9em;
+            color: #666;
+            font-family: 'Courier New', monospace;
+        }
+
+        .progress-bar-container {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 12px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 100%;
+            transition: width 0.2s ease;
+        }
+
+        .progress-task.active .progress-bar-fill {
+            background: linear-gradient(90deg, #27ae60 0%, #229954 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('timer')">⏲️ Timer</button>
+            <button class="tab-btn" onclick="switchTab('exam')">📝 Examen</button>
+        </div>
+
+        <div id="timerTab" class="tab-content active">
+            <div class="config-section" id="configSection">
+                <div class="config-group">
+                    <label>Duración por defecto</label>
+                    <div class="default-time-inputs">
+                        <div class="time-input">
+                            <label>Min</label>
+                            <input type="number" id="defaultMinutes" min="0" max="99" value="25">
+                        </div>
+                        <div class="time-input">
+                            <label>Seg</label>
+                            <input type="number" id="defaultSeconds" min="0" max="59" value="0">
+                        </div>
+                    </div>
+                    <button class="btn-apply" onclick="applyDefaultToAll()">Aplicar a todos</button>
+                </div>
+                <div class="config-group">
+                    <label>Pausa</label>
+                    <div class="default-time-inputs">
+                        <div class="time-input">
+                            <label>Min</label>
+                            <input type="number" id="pauseMinutes" min="0" max="59" value="0">
+                        </div>
+                        <div class="time-input">
+                            <label>Seg</label>
+                            <input type="number" id="pauseSeconds" min="0" max="59" value="5">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="btn-start" id="startBtn" onclick="startSequence()">Iniciar</button>
+                <button class="btn-pause" id="pauseBtn" onclick="pauseTimer()" disabled>Pausar</button>
+                <button class="btn-reset" id="resetBtn" onclick="resetTimer()">Reiniciar</button>
+            </div>
+
+            <div class="timers-config" id="timersConfig">
+            <div class="timer-config">
+                <div class="timer-header">
+                    <input type="checkbox" class="timer-checkbox" checked data-index="0">
+                    <h3>Timer 1</h3>
+                    <button class="btn-delete" onclick="deleteTimer(0)" style="display: none;">✕</button>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-input">
+                        <label>Min</label>
+                        <input type="number" class="timer-minutes" min="0" max="99" value="25">
+                    </div>
+                    <div class="time-input">
+                        <label>Seg</label>
+                        <input type="number" class="timer-seconds" min="0" max="59" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-config">
+                <div class="timer-header">
+                    <input type="checkbox" class="timer-checkbox" checked data-index="1">
+                    <h3>Timer 2</h3>
+                    <button class="btn-delete" onclick="deleteTimer(1)" style="display: none;">✕</button>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-input">
+                        <label>Min</label>
+                        <input type="number" class="timer-minutes" min="0" max="99" value="5">
+                    </div>
+                    <div class="time-input">
+                        <label>Seg</label>
+                        <input type="number" class="timer-seconds" min="0" max="59" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-config">
+                <div class="timer-header">
+                    <input type="checkbox" class="timer-checkbox" checked data-index="2">
+                    <h3>Timer 3</h3>
+                    <button class="btn-delete" onclick="deleteTimer(2)" style="display: none;">✕</button>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-input">
+                        <label>Min</label>
+                        <input type="number" class="timer-minutes" min="0" max="99" value="25">
+                    </div>
+                    <div class="time-input">
+                        <label>Seg</label>
+                        <input type="number" class="timer-seconds" min="0" max="59" value="0">
+                    </div>
+                </div>
+            </div>
+
+            <div class="timer-config">
+                <div class="timer-header">
+                    <input type="checkbox" class="timer-checkbox" checked data-index="3">
+                    <h3>Timer 4</h3>
+                    <button class="btn-delete" onclick="deleteTimer(3)" style="display: none;">✕</button>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-input">
+                        <label>Min</label>
+                        <input type="number" class="timer-minutes" min="0" max="99" value="5">
+                    </div>
+                    <div class="time-input">
+                        <label>Seg</label>
+                        <input type="number" class="timer-seconds" min="0" max="59" value="0">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-add-timer" onclick="addTimer()">+ Agregar Timer</button>
+
+        <div class="current-timer-info" id="currentTimer" style="display: none;">
+            <p id="timerLabel">Timer 1</p>
+        </div>
+
+        <div class="timers-display" id="timersDisplay">
+            <div class="timer-card" id="timerCard0">
+                <div class="timer-number">1</div>
+                <div class="timer-time">25:00</div>
+                <div class="timer-status">Configurado</div>
+            </div>
+            <div class="timer-card" id="timerCard1">
+                <div class="timer-number">2</div>
+                <div class="timer-time">05:00</div>
+                <div class="timer-status">Configurado</div>
+            </div>
+            <div class="timer-card" id="timerCard2">
+                <div class="timer-number">3</div>
+                <div class="timer-time">25:00</div>
+                <div class="timer-status">Configurado</div>
+            </div>
+            <div class="timer-card" id="timerCard3">
+                <div class="timer-number">4</div>
+                <div class="timer-time">05:00</div>
+                <div class="timer-status">Configurado</div>
+            </div>
+        </div>
+
+        <div class="timer-display" id="timerDisplay">25:00</div>
+
+        <div class="status" id="status"></div>
+        </div>
+
+        <div id="examTab" class="tab-content">
+            <div class="config-section exam-header">
+                <div class="config-group">
+                    <label for="examTitle">Título del Examen</label>
+                    <input type="text" id="examTitle" placeholder="Ej: Matemáticas" value="">
+                </div>
+            </div>
+
+            <div class="exam-tasks" id="examTasks">
+                <div class="task-item">
+                    <div class="task-input-group">
+                        <input type="text" class="task-name" placeholder="Nombre de la task" value="Task 1">
+                        <div class="time-inputs">
+                            <div class="time-input">
+                                <label>Min</label>
+                                <input type="number" class="task-minutes" min="0" max="99" value="5">
+                            </div>
+                            <div class="time-input">
+                                <label>Seg</label>
+                                <input type="number" class="task-seconds" min="0" max="59" value="0">
+                            </div>
+                        </div>
+                        <button class="btn-delete-task" onclick="deleteTask(0)">✕</button>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-add-timer" onclick="addTask()">+ Agregar Task</button>
+
+            <div class="exam-actions">
+                <button class="btn-save-exam" onclick="saveExamConfig()">💾 Guardar Configuración</button>
+                <button class="btn-load-exam" onclick="showLoadOptions()">📂 Cargar Configuración</button>
+            </div>
+
+            <div id="loadOptionsDiv" style="display: none; margin-top: 20px;">
+                <label>Configuraciones guardadas:</label>
+                <div id="savedConfigs" class="saved-configs"></div>
+            </div>
+
+            <div class="exam-progress" id="examProgress">
+                <div id="examProgressTasks"></div>
+            </div>
+
+            <div class="controls" style="margin-top: 20px;">
+                <button class="btn-start" id="startExamBtn" onclick="startExam()">Iniciar Examen</button>
+                <button class="btn-pause" id="pauseExamBtn" onclick="pauseExam()" disabled>Pausar</button>
+                <button class="btn-reset" id="resetExamBtn" onclick="resetExam()">Reiniciar</button>
+            </div>
+
+            <div class="status" id="examStatus"></div>
+        </div>
+    </div>
+
+    <script>
+        let timers = [
+            { minutes: 25, seconds: 0 },
+            { minutes: 5, seconds: 0 },
+            { minutes: 25, seconds: 0 },
+            { minutes: 5, seconds: 0 }
+        ];
+
+        let timerStates = [
+            { total: 25 * 60, remaining: 25 * 60, status: 'configurado', enabled: true },
+            { total: 5 * 60, remaining: 5 * 60, status: 'configurado', enabled: true },
+            { total: 25 * 60, remaining: 25 * 60, status: 'configurado', enabled: true },
+            { total: 5 * 60, remaining: 5 * 60, status: 'configurado', enabled: true }
+        ];
+        
+        let pauseTime = 5;
+        let remainingSeconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let currentTimerIndex = 0;
+        let isPause = false;
+        let isStopped = false;
+
+        // Variables para examen
+        let examTasks = [{ name: 'Task 1', minutes: 5, seconds: 0 }];
+        let examRunning = false;
+        let currentExamTaskIndex = -1;
+        let examIsPaused = false;
+
+        const timerDisplay = document.getElementById('timerDisplay');
+        const startBtn = document.getElementById('startBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const configSection = document.getElementById('configSection');
+        const timersConfig = document.getElementById('timersConfig');
+        const currentTimerInfo = document.getElementById('currentTimer');
+        const timerLabel = document.getElementById('timerLabel');
+        const statusDiv = document.getElementById('status');
+        const pauseMinutesInput = document.getElementById('pauseMinutes');
+        const pauseSecondsInput = document.getElementById('pauseSeconds');
+        const timersDisplay = document.getElementById('timersDisplay');
+        const defaultMinutesInput = document.getElementById('defaultMinutes');
+        const defaultSecondsInput = document.getElementById('defaultSeconds');
+        const examTab = document.getElementById('examTab');
+        const timerTab = document.getElementById('timerTab');
+        const examTitle = document.getElementById('examTitle');
+        const examTasks_div = document.getElementById('examTasks');
+        const startExamBtn = document.getElementById('startExamBtn');
+        const pauseExamBtn = document.getElementById('pauseExamBtn');
+        const resetExamBtn = document.getElementById('resetExamBtn');
+        const examStatus = document.getElementById('examStatus');
+
+        pauseMinutesInput.addEventListener('change', () => {
+            pauseTime = (parseInt(pauseMinutesInput.value) || 0) * 60 + (parseInt(pauseSecondsInput.value) || 0);
+        });
+
+        pauseSecondsInput.addEventListener('change', () => {
+            pauseTime = (parseInt(pauseMinutesInput.value) || 0) * 60 + (parseInt(pauseSecondsInput.value) || 0);
+        });
+
+        function addTimer() {
+            const newIndex = timers.length;
+            timers.push({ minutes: 0, seconds: 0 });
+            timerStates.push({ total: 0, remaining: 0, status: 'configurado', enabled: true });
+
+            const timerConfig = document.createElement('div');
+            timerConfig.className = 'timer-config';
+            timerConfig.innerHTML = `
+                <div class="timer-header">
+                    <input type="checkbox" class="timer-checkbox" checked data-index="${newIndex}">
+                    <h3>Timer ${newIndex + 1}</h3>
+                    <button class="btn-delete" onclick="deleteTimer(${newIndex})">✕</button>
+                </div>
+                <div class="time-inputs">
+                    <div class="time-input">
+                        <label>Min</label>
+                        <input type="number" class="timer-minutes" min="0" max="99" value="0">
+                    </div>
+                    <div class="time-input">
+                        <label>Seg</label>
+                        <input type="number" class="timer-seconds" min="0" max="59" value="0">
+                    </div>
+                </div>
+            `;
+
+            timersConfig.appendChild(timerConfig);
+
+            timerConfig.querySelectorAll('.timer-minutes, .timer-seconds').forEach(input => {
+                input.addEventListener('change', updateTimerValues);
+            });
+
+            timerConfig.querySelector('.timer-checkbox').addEventListener('change', updateTimerValues);
+
+            const timerCard = document.createElement('div');
+            timerCard.className = 'timer-card';
+            timerCard.id = `timerCard${newIndex}`;
+            timerCard.innerHTML = `
+                <div class="timer-number">${newIndex + 1}</div>
+                <div class="timer-time">00:00</div>
+                <div class="timer-status">Deshabilitado</div>
+            `;
+            timersDisplay.appendChild(timerCard);
+
+            updateDeleteButtons();
+            updateTimerValues();
+        }
+
+        function deleteTimer(index) {
+            if (timers.length <= 1) {
+                alert('Debes tener al menos un timer');
+                return;
+            }
+
+            timers.splice(index, 1);
+            timerStates.splice(index, 1);
+
+            const configs = document.querySelectorAll('.timer-config');
+            configs[index].remove();
+
+            const cards = document.querySelectorAll('.timer-card');
+            cards[index].remove();
+
+            updateCheckboxIndices();
+            updateDeleteButtons();
+            updateTimerValues();
+        }
+
+        function updateCheckboxIndices() {
+            const checkboxes = document.querySelectorAll('.timer-checkbox');
+            checkboxes.forEach((checkbox, index) => {
+                checkbox.setAttribute('data-index', index);
+            });
+        }
+
+        function getEnabledTimers() {
+            return timers
+                .map((timer, index) => ({ ...timer, index, enabled: timerStates[index].enabled }))
+                .filter(t => t.enabled);
+        }
+
+        function updateDeleteButtons() {
+            const deleteButtons = document.querySelectorAll('.btn-delete');
+            deleteButtons.forEach(btn => {
+                if (timers.length > 1) {
+                    btn.style.display = 'block';
+                } else {
+                    btn.style.display = 'none';
+                }
+            });
+        }
+
+        // Event listeners para actualizar tiempos
+        document.querySelectorAll('.timer-minutes, .timer-seconds').forEach(input => {
+            input.addEventListener('change', updateTimerValues);
+        });
+
+        document.addEventListener('change', (e) => {
+            if (e.target.classList.contains('timer-checkbox')) {
+                updateTimerValues();
+            }
+        });
+
+        pauseTimeInput.addEventListener('change', () => {
+            pauseTime = parseInt(pauseTimeInput.value) || 0;
+        });
+
+        function applyDefaultToAll() {
+            const defaultMin = parseInt(defaultMinutesInput.value) || 0;
+            const defaultSec = parseInt(defaultSecondsInput.value) || 0;
+
+            const timerConfigs = document.querySelectorAll('.timer-config');
+            timerConfigs.forEach((config) => {
+                config.querySelector('.timer-minutes').value = defaultMin;
+                config.querySelector('.timer-seconds').value = defaultSec;
+            });
+
+            updateTimerValues();
+        }
+
+        function updateTimerValues() {
+            const timerConfigs = document.querySelectorAll('.timer-config');
+            timerConfigs.forEach((config, index) => {
+                const minutes = parseInt(config.querySelector('.timer-minutes').value) || 0;
+                const seconds = parseInt(config.querySelector('.timer-seconds').value) || 0;
+                const isEnabled = config.querySelector('.timer-checkbox').checked;
+
+                timers[index] = { minutes, seconds };
+                const total = minutes * 60 + seconds;
+                timerStates[index] = { total, remaining: total, status: 'configurado', enabled: isEnabled };
+
+                if (!isEnabled) {
+                    config.classList.add('disabled');
+                } else {
+                    config.classList.remove('disabled');
+                }
+            });
+            updateTimersDisplay();
+        }
+
+        function updateDisplay() {
+            const mins = Math.floor(remainingSeconds / 60);
+            const secs = remainingSeconds % 60;
+            timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+            if (remainingSeconds < 60 && remainingSeconds > 0) {
+                timerDisplay.classList.add('warning');
+            } else {
+                timerDisplay.classList.remove('warning');
+            }
+        }
+
+        function updateTimersDisplay() {
+            for (let i = 0; i < timers.length; i++) {
+                const card = document.getElementById(`timerCard${i}`);
+                if (!card) continue;
+
+                const timeElement = card.querySelector('.timer-time');
+                const statusElement = card.querySelector('.timer-status');
+                const state = timerStates[i];
+
+                const mins = Math.floor(state.remaining / 60);
+                const secs = state.remaining % 60;
+                timeElement.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                card.classList.remove('active', 'pause', 'completed');
+
+                if (!state.enabled) {
+                    statusElement.textContent = 'Deshabilitado';
+                } else if (state.status === 'activo') {
+                    card.classList.add('active');
+                    statusElement.textContent = '▶ En curso';
+                } else if (state.status === 'pausa') {
+                    card.classList.add('pause');
+                    statusElement.textContent = '⏸ Pausa';
+                } else if (state.status === 'completado') {
+                    card.classList.add('completed');
+                    statusElement.textContent = '✓ Completado';
+                } else {
+                    statusElement.textContent = 'Configurado';
+                }
+            }
+        }
+
+        function startSequence() {
+            updateTimerValues();
+            pauseTime = (parseInt(pauseMinutesInput.value) || 0) * 60 + (parseInt(pauseSecondsInput.value) || 0);
+
+            const enabledTimers = getEnabledTimers();
+            if (enabledTimers.length === 0) {
+                statusDiv.textContent = '⚠️ Marca al menos un timer para ejecutar';
+                statusDiv.style.color = '#e74c3c';
+                return;
+            }
+
+            const hasValidTimer = enabledTimers.some(t => t.minutes > 0 || t.seconds > 0);
+            if (!hasValidTimer) {
+                statusDiv.textContent = '⚠️ Configura una duración válida';
+                statusDiv.style.color = '#e74c3c';
+                return;
+            }
+
+            isStopped = false;
+            currentTimerIndex = -1;
+            isRunning = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            configSection.style.display = 'none';
+            timersConfig.style.display = 'none';
+            currentTimerInfo.style.display = 'block';
+            
+            for (let i = 0; i < timers.length; i++) {
+                const total = timers[i].minutes * 60 + timers[i].seconds;
+                timerStates[i].total = total;
+                timerStates[i].remaining = total;
+                timerStates[i].status = 'configurado';
+            }
+            updateTimersDisplay();
+            
+            startNextTimer();
+        }
+
+        function startNextTimer() {
+            if (isStopped) return;
+
+            const enabledTimers = getEnabledTimers();
+
+            // Buscar el siguiente timer habilitado
+            let found = false;
+            for (let i = currentTimerIndex + 1; i < timers.length; i++) {
+                if (timerStates[i].enabled) {
+                    currentTimerIndex = i;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                isRunning = false;
+                allTimersFinished();
+                return;
+            }
+
+            const timer = timers[currentTimerIndex];
+            const totalSeconds = timer.minutes * 60 + timer.seconds;
+
+            if (totalSeconds === 0) {
+                timerStates[currentTimerIndex].status = 'completado';
+                updateTimersDisplay();
+                setTimeout(() => {
+                    startNextTimer();
+                }, 100);
+                return;
+            }
+
+            remainingSeconds = totalSeconds;
+            timerStates[currentTimerIndex].remaining = totalSeconds;
+            timerStates[currentTimerIndex].status = 'activo';
+            isPause = false;
+            timerLabel.textContent = `🔴 Timer ${currentTimerIndex + 1}`;
+            statusDiv.textContent = '⏳ Timer en curso...';
+            statusDiv.style.color = '#3498db';
+            updateDisplay();
+            updateTimersDisplay();
+
+            timerInterval = setInterval(() => {
+                if (!isStopped) {
+                    remainingSeconds--;
+                    timerStates[currentTimerIndex].remaining = remainingSeconds;
+                    updateDisplay();
+                    updateTimersDisplay();
+
+                    if (remainingSeconds === 0) {
+                        clearInterval(timerInterval);
+                        timerStates[currentTimerIndex].status = 'completado';
+                        updateTimersDisplay();
+                        playAlarm();
+                        setTimeout(() => {
+                            startPauseBeforeNext();
+                        }, 1500);
+                    }
+                }
+            }, 1000);
+        }
+
+        function startPauseBeforeNext() {
+            if (isStopped) return;
+
+            remainingSeconds = pauseTime;
+            isPause = true;
+            timerLabel.textContent = `⏸️ Pausa`;
+            statusDiv.textContent = `Pausa de ${pauseTime} segundos`;
+            statusDiv.style.color = '#f39c12';
+            updateDisplay();
+
+            timerInterval = setInterval(() => {
+                if (!isStopped) {
+                    remainingSeconds--;
+                    updateDisplay();
+
+                    if (remainingSeconds === 0) {
+                        clearInterval(timerInterval);
+                        playAlarm();
+                        setTimeout(() => {
+                            startNextTimer();
+                        }, 500);
+                    }
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            if (isRunning) {
+                clearInterval(timerInterval);
+                isRunning = false;
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+                statusDiv.textContent = '⏸️ Pausado';
+                statusDiv.style.color = '#f39c12';
+            } else {
+                isRunning = true;
+                startBtn.disabled = true;
+                pauseBtn.disabled = false;
+                statusDiv.textContent = isPause ? '⏳ Pausa en curso...' : '⏳ Timer en curso...';
+                statusDiv.style.color = '#3498db';
+
+                const timerFunc = () => {
+                    if (!isStopped) {
+                        remainingSeconds--;
+                        if (!isPause) {
+                            timerStates[currentTimerIndex].remaining = remainingSeconds;
+                        }
+                        updateDisplay();
+                        updateTimersDisplay();
+
+                        if (remainingSeconds === 0) {
+                            clearInterval(timerInterval);
+                            if (!isPause) {
+                                timerStates[currentTimerIndex].status = 'completado';
+                            }
+                            updateTimersDisplay();
+                            playAlarm();
+                            setTimeout(() => {
+                                if (isPause) {
+                                    startNextTimer();
+                                } else {
+                                    startPauseBeforeNext();
+                                }
+                            }, 1500);
+                        }
+                    }
+                };
+
+                timerInterval = setInterval(timerFunc, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            isStopped = true;
+            currentTimerIndex = -1;
+            configSection.style.display = 'flex';
+            timersConfig.style.display = 'grid';
+            currentTimerInfo.style.display = 'none';
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            timerDisplay.classList.remove('warning');
+            updateTimerValues();
+            updateDisplay();
+            statusDiv.textContent = '';
+        }
+
+        function allTimersFinished() {
+            statusDiv.textContent = '✅ ¡¡Todos los timers terminados!!';
+            statusDiv.classList.add('finished');
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            configSection.style.display = 'flex';
+            timersConfig.style.display = 'grid';
+            currentTimerInfo.style.display = 'none';
+            timerLabel.textContent = '';
+        }
+
+        function playAlarm() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                for (let i = 0; i < 3; i++) {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = 800;
+                        oscillator.type = 'sine';
+                        
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                    }, i * 600);
+                }
+            } catch (e) {
+                console.log('Error al reproducir alarma:', e);
+            }
+        }
+
+        function playAlarmShort() {
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                
+                for (let i = 0; i < 2; i++) {
+                    setTimeout(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = 600;
+                        oscillator.type = 'sine';
+                        
+                        gainNode.gain.setValueAtTime(0.2, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.3);
+                    }, i * 400);
+                }
+            } catch (e) {
+                console.log('Error al reproducir alarma:', e);
+            }
+        }
+
+        // FUNCIONES DE EXAMEN
+        function switchTab(tab) {
+            const timerTabEl = document.getElementById('timerTab');
+            const examTabEl = document.getElementById('examTab');
+            const tabBtns = document.querySelectorAll('.tab-btn');
+
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+
+            if (tab === 'timer') {
+                timerTabEl.classList.add('active');
+                examTabEl.classList.remove('active');
+                tabBtns[0].classList.add('active');
+            } else {
+                examTabEl.classList.add('active');
+                timerTabEl.classList.remove('active');
+                tabBtns[1].classList.add('active');
+            }
+
+            // Guardar la pestaña activa en localStorage
+            localStorage.setItem('activeTab', tab);
+        }
+
+        function restoreActiveTab() {
+            // Usar setTimeout para asegurar que el DOM está completamente cargado
+            setTimeout(function() {
+                const savedTab = localStorage.getItem('activeTab');
+                console.log('Pestaña guardada:', savedTab); // Debug
+                if (savedTab === 'exam') {
+                    const examTabEl = document.getElementById('examTab');
+                    const timerTabEl = document.getElementById('timerTab');
+                    const tabBtns = document.querySelectorAll('.tab-btn');
+                    
+                    tabBtns.forEach(btn => btn.classList.remove('active'));
+                    examTabEl.classList.add('active');
+                    timerTabEl.classList.remove('active');
+                    tabBtns[1].classList.add('active');
+                } else if (savedTab === 'timer') {
+                    const timerTabEl = document.getElementById('timerTab');
+                    const examTabEl = document.getElementById('examTab');
+                    const tabBtns = document.querySelectorAll('.tab-btn');
+                    
+                    tabBtns.forEach(btn => btn.classList.remove('active'));
+                    timerTabEl.classList.add('active');
+                    examTabEl.classList.remove('active');
+                    tabBtns[0].classList.add('active');
+                }
+            }, 10);
+        }
+
+        function addTask() {
+            const newIndex = examTasks.length;
+            examTasks.push({ name: `Task ${newIndex + 1}`, minutes: 0, seconds: 0 });
+
+            const taskItem = document.createElement('div');
+            taskItem.className = 'task-item';
+            taskItem.innerHTML = `
+                <div class="task-input-group">
+                    <input type="text" class="task-name" placeholder="Nombre de la task" value="Task ${newIndex + 1}">
+                    <div class="time-inputs">
+                        <div class="time-input">
+                            <label>Min</label>
+                            <input type="number" class="task-minutes" min="0" max="99" value="0">
+                        </div>
+                        <div class="time-input">
+                            <label>Seg</label>
+                            <input type="number" class="task-seconds" min="0" max="59" value="0">
+                        </div>
+                    </div>
+                    <button class="btn-delete-task" onclick="deleteTask(${newIndex})">✕</button>
+                </div>
+            `;
+
+            examTasks_div.appendChild(taskItem);
+        }
+
+        function deleteTask(index) {
+            if (examTasks.length <= 1) {
+                alert('Debes tener al menos una task');
+                return;
+            }
+
+            examTasks.splice(index, 1);
+            const tasks = document.querySelectorAll('.task-item');
+            tasks[index].remove();
+        }
+
+        function updateExamTasksFromUI() {
+            const taskItems = document.querySelectorAll('.task-item');
+            examTasks = [];
+            taskItems.forEach((item, index) => {
+                const name = item.querySelector('.task-name').value || `Task ${index + 1}`;
+                const minutes = parseInt(item.querySelector('.task-minutes').value) || 0;
+                const seconds = parseInt(item.querySelector('.task-seconds').value) || 0;
+                examTasks.push({ name, minutes, seconds });
+            });
+        }
+
+        function saveExamConfig() {
+            updateExamTasksFromUI();
+            const title = examTitle.value.trim();
+
+            if (!title) {
+                alert('Por favor ingresa un título para el examen');
+                return;
+            }
+
+            if (examTasks.length === 0 || examTasks.every(t => t.minutes === 0 && t.seconds === 0)) {
+                alert('Por favor configura al menos una task con tiempo');
+                return;
+            }
+
+            const config = {
+                title,
+                tasks: JSON.parse(JSON.stringify(examTasks))
+            };
+
+            let savedConfigs = JSON.parse(localStorage.getItem('examConfigs') || '[]');
+            
+            // Verificar si ya existe una configuración con ese nombre
+            const existingIndex = savedConfigs.findIndex(cfg => cfg.title === title);
+            if (existingIndex >= 0) {
+                if (confirm(`¿Deseas actualizar la configuración de "${title}"?`)) {
+                    savedConfigs[existingIndex] = config;
+                } else {
+                    return;
+                }
+            } else {
+                savedConfigs.push(config);
+            }
+
+            localStorage.setItem('examConfigs', JSON.stringify(savedConfigs));
+            alert('Configuración guardada correctamente');
+        }
+
+        function showLoadOptions() {
+            const loadDiv = document.getElementById('loadOptionsDiv');
+            const savedConfigs = JSON.parse(localStorage.getItem('examConfigs') || '[]');
+
+            if (savedConfigs.length === 0) {
+                alert('No hay configuraciones guardadas');
+                return;
+            }
+
+            loadDiv.style.display = 'block';
+            const savedConfigsDiv = document.getElementById('savedConfigs');
+            savedConfigsDiv.innerHTML = '';
+
+            savedConfigs.forEach((config, index) => {
+                const configItem = document.createElement('div');
+                configItem.className = 'config-item';
+                configItem.innerHTML = `
+                    <div><strong>${config.title}</strong> (${config.tasks.length} tasks)</div>
+                    <div>
+                        <button onclick="loadExamConfig(${index})">Cargar</button>
+                        <button class="delete-config" onclick="deleteExamConfig(${index})">Eliminar</button>
+                    </div>
+                `;
+                savedConfigsDiv.appendChild(configItem);
+            });
+        }
+
+        function loadExamConfig(index) {
+            const savedConfigs = JSON.parse(localStorage.getItem('examConfigs') || '[]');
+            const config = savedConfigs[index];
+
+            examTitle.value = config.title;
+            examTasks = JSON.parse(JSON.stringify(config.tasks));
+
+            examTasks_div.innerHTML = '';
+            examTasks.forEach((task, idx) => {
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+                taskItem.innerHTML = `
+                    <div class="task-input-group">
+                        <input type="text" class="task-name" placeholder="Nombre de la task" value="${task.name}">
+                        <div class="time-inputs">
+                            <div class="time-input">
+                                <label>Min</label>
+                                <input type="number" class="task-minutes" min="0" max="99" value="${task.minutes}">
+                            </div>
+                            <div class="time-input">
+                                <label>Seg</label>
+                                <input type="number" class="task-seconds" min="0" max="59" value="${task.seconds}">
+                            </div>
+                        </div>
+                        <button class="btn-delete-task" onclick="deleteTask(${idx})">✕</button>
+                    </div>
+                `;
+                examTasks_div.appendChild(taskItem);
+            });
+
+            document.getElementById('loadOptionsDiv').style.display = 'none';
+            alert('Configuración cargada correctamente');
+        }
+
+        function deleteExamConfig(index) {
+            if (confirm('¿Deseas eliminar esta configuración?')) {
+                let savedConfigs = JSON.parse(localStorage.getItem('examConfigs') || '[]');
+                savedConfigs.splice(index, 1);
+                localStorage.setItem('examConfigs', JSON.stringify(savedConfigs));
+                showLoadOptions();
+            }
+        }
+
+        function initializeExamProgress() {
+            const examProgress = document.getElementById('examProgress');
+            const examProgressTasks = document.getElementById('examProgressTasks');
+            
+            examProgressTasks.innerHTML = '';
+            examTasks.forEach((task, index) => {
+                const taskProgress = document.createElement('div');
+                taskProgress.className = 'progress-task';
+                taskProgress.id = `progressTask${index}`;
+                const totalSeconds = task.minutes * 60 + task.seconds;
+                
+                taskProgress.innerHTML = `
+                    <div class="progress-task-header">
+                        <div class="progress-task-name">${task.name}</div>
+                        <div class="progress-task-time" id="progressTime${index}">${formatTime(totalSeconds)}</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-fill" id="progressBar${index}" style="width: 100%;"></div>
+                    </div>
+                `;
+                examProgressTasks.appendChild(taskProgress);
+            });
+            
+            examProgress.classList.add('active');
+        }
+
+        function updateExamProgress() {
+            const task = examTasks[currentExamTaskIndex];
+            const totalSeconds = task.minutes * 60 + task.seconds;
+            const progressPercentage = (remainingSeconds / totalSeconds) * 100;
+            
+            // Actualizar la barra de la tarea actual
+            const progressBar = document.getElementById(`progressBar${currentExamTaskIndex}`);
+            const progressTime = document.getElementById(`progressTime${currentExamTaskIndex}`);
+            const progressTask = document.getElementById(`progressTask${currentExamTaskIndex}`);
+            
+            if (progressBar) {
+                progressBar.style.width = Math.max(0, progressPercentage) + '%';
+            }
+            if (progressTime) {
+                progressTime.textContent = formatTime(remainingSeconds);
+            }
+            
+            // Marcar la tarea actual
+            document.querySelectorAll('.progress-task').forEach((el, idx) => {
+                if (idx === currentExamTaskIndex) {
+                    el.classList.add('active');
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+        }
+
+        function startExam() {
+            updateExamTasksFromUI();
+
+            if (examTasks.length === 0) {
+                examStatus.textContent = '⚠️ Por favor agrega al menos una task';
+                examStatus.style.color = '#e74c3c';
+                return;
+            }
+
+            const hasValidTask = examTasks.some(t => t.minutes > 0 || t.seconds > 0);
+            if (!hasValidTask) {
+                examStatus.textContent = '⚠️ Configura una duración válida para al menos una task';
+                examStatus.style.color = '#e74c3c';
+                return;
+            }
+
+            examRunning = true;
+            currentExamTaskIndex = -1;
+            examIsPaused = false;
+            startExamBtn.disabled = true;
+            pauseExamBtn.disabled = false;
+            resetExamBtn.disabled = false;
+            examTasks_div.style.display = 'none';
+            document.querySelector('.exam-actions').style.display = 'none';
+
+            // Mostrar barra de progreso
+            initializeExamProgress();
+
+            startNextExamTask();
+        }
+
+        function startNextExamTask() {
+            currentExamTaskIndex++;
+
+            if (currentExamTaskIndex >= examTasks.length) {
+                examFinished();
+                return;
+            }
+
+            const task = examTasks[currentExamTaskIndex];
+            const totalSeconds = task.minutes * 60 + task.seconds;
+
+            if (totalSeconds === 0) {
+                startNextExamTask();
+                return;
+            }
+
+            remainingSeconds = totalSeconds;
+            examStatus.textContent = `📚 ${task.name} (${currentExamTaskIndex + 1}/${examTasks.length})`;
+            examStatus.style.color = '#3498db';
+            timerDisplay.textContent = formatTime(remainingSeconds);
+            updateExamProgress();
+
+            timerInterval = setInterval(() => {
+                remainingSeconds--;
+                timerDisplay.textContent = formatTime(remainingSeconds);
+                updateExamProgress();
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    playAlarm();
+                    setTimeout(() => {
+                        startNextExamTask();
+                    }, 1500);
+                }
+            }, 1000);
+        }
+
+        function pauseExam() {
+            if (examRunning) {
+                clearInterval(timerInterval);
+                examRunning = false;
+                examIsPaused = true;
+                pauseExamBtn.textContent = 'Reanudar';
+                examStatus.textContent = '⏸️ Pausado';
+                examStatus.style.color = '#f39c12';
+            } else {
+                examRunning = true;
+                examIsPaused = false;
+                pauseExamBtn.textContent = 'Pausar';
+                examStatus.textContent = `📚 ${examTasks[currentExamTaskIndex].name}`;
+                examStatus.style.color = '#3498db';
+
+                timerInterval = setInterval(() => {
+                    remainingSeconds--;
+                    timerDisplay.textContent = formatTime(remainingSeconds);
+                    updateExamProgress();
+
+                    if (remainingSeconds <= 0) {
+                        clearInterval(timerInterval);
+                        playAlarm();
+                        setTimeout(() => {
+                            startNextExamTask();
+                        }, 1500);
+                    }
+                }, 1000);
+            }
+        }
+
+        function resetExam() {
+            clearInterval(timerInterval);
+            examRunning = false;
+            currentExamTaskIndex = -1;
+            startExamBtn.disabled = false;
+            pauseExamBtn.disabled = true;
+            resetExamBtn.disabled = true;
+            pauseExamBtn.textContent = 'Pausar';
+            examTasks_div.style.display = 'block';
+            document.querySelector('.exam-actions').style.display = 'flex';
+            examStatus.textContent = '';
+            timerDisplay.textContent = '00:00';
+            document.getElementById('loadOptionsDiv').style.display = 'none';
+            document.getElementById('examProgress').classList.remove('active');
+        }
+
+        function examFinished() {
+            clearInterval(timerInterval);
+            examRunning = false;
+            examStatus.textContent = '✅ ¡Examen completado!';
+            examStatus.classList.add('finished');
+            startExamBtn.disabled = false;
+            pauseExamBtn.disabled = true;
+            resetExamBtn.disabled = false;
+            pauseExamBtn.textContent = 'Pausar';
+            examTasks_div.style.display = 'block';
+            document.querySelector('.exam-actions').style.display = 'flex';
+            document.getElementById('examProgress').classList.remove('active');
+            playAlarm();
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+        pauseTime = (parseInt(pauseMinutesInput.value) || 0) * 60 + (parseInt(pauseSecondsInput.value) || 0);
+        updateDeleteButtons();
+        updateTimerValues();
+        updateDisplay();
+        restoreActiveTab();
+    </script>
+</body>
+</html>
